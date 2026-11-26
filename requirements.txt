@@ -1,0 +1,9 @@
+streamlit
+pubchempy
+rdkit
+py3Dmol
+stmol
+pandas
+scikit-learn
+ipython_genutils
+ 
