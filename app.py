@@ -8,7 +8,7 @@ from sklearn.ensemble import RandomForestRegressor
 import py3Dmol
 from stmol import showmol
  
-st.set_page_config(page_title="MolExplorer AI 4.0", layout="wide")
+st.set_page_config(page_title="MolExplorer AI 4.1", layout="wide")
  
 MOLECULE_DB = {
     "aspirin": ("Aspirin (Acetilsalicilna kiselina)", "C9H8O4", "CC(=O)OC1=CC=CC=C1C(=O)O", "Lijek (Analgetik / Antipiretik)", "Ublažavanje bolova, snižavanje temperature i sprječavanje krvnih ugrušaka.", "Oralno (tablete ili šumeće tablete s vodom nakon jela). Lako se apsorbira u probavnom sustavu."),
@@ -22,9 +22,11 @@ MOLECULE_DB = {
     "vitamin c": ("Vitamin C (Askorbinska kiselina)", "C6H8O6", "C(C(C1C(=C(C(=O)O1)O)O)O)O", "Vitamin / Antioksidans", "Jačanje imuniteta, sinteza kolagena i bolja apsorpcija željeza.", "Oralno (voće, povrće, tablete, šumeće tablete). Zbog mnogo -OH skupina izrazito je topljiv u vodi."),
     "glukoza": ("Glukoza (Grožđani šećer)", "C6H12O6", "C(C1C(C(C(C(O1)O)O)O)O)O", "Ugljikohidrat (Monosaharid)", "Brza nadoknada energije za mozak i mišiće te liječenje niskog šećera u krvi.", "Oralno (hrana, energetski napitci) ili intravenski (infuzija u bolnici)."),
     "dopamin": ("Dopamin", "C8H11NO2", "C1=CC(=C(C=C1CCN)O)O", "Neurotransmiter / Hitni lijek", "Regulira motivaciju i pokrete u mozgu. Kao hitni lijek koristi se za podizanje krvnog tlaka kod šoka.", "Isključivo intravenski (infuzijom u bolnici) jer kao tableta ne prolazi krvno-moždanu barijeru."),
-    "etanol": ("Etanol (Etilni alkohol)", "C2H6O", "CCO", "Alkohol / Dezinficijens", "Uništavanje bakterija i virusa na koži i površinama (70%-tna otopina).", "Lokalno na kožu kao antiseptik. U većim količinama djeluje toksično na jetru."),
-    "octena kiselina": ("Octena kiselina (Etanska kiselina)", "C2H4O2", "CC(=O)O", "Karboksilna kiselina", "Konzerviranje hrane, regulacija kiselosti i ekološko čišćenje.", "Oralno isključivo jako razrijeđena u prehrani (kuhinjski ocat 4–9%)."),
-    "benzen": ("Benzen", "C6H6", "C1=CC=CC=C1", "Aromatski ugljikovodik", "Industrijska sirovina za proizvodnju plastike, najlona, boja i lijekova.", "NE KONZUMIRA SE. Benzen je toksičan i kancerogen spoj.")
+    "etanol": ("Etanol (Etilni alkohol)", "C2H6O", "CCO", "Alkohol / Dezinficijens", "Uništavanje bakterija i virusa na koži i površinama (70%-tna otopina).", "Lokalno na kožu kao antiseptik. Nije lijek za unutarnju upotrebu jer u većim količinama djeluje toksično na jetru."),
+    "octena kiselina": ("Octena kiselina (Etanska kiselina)", "C2H4O2", "CC(=O)O", "Karboksilna kiselina", "Konzerviranje hrane, regulacija kiselosti i ekološko čišćenje.", "Oralno isključivo jako razrijeđena u prehrani (kuhinjski ocat 4–9%). Koncentrirana kiselina je opasna."),
+    "benzen": ("Benzen", "C6H6", "C1=CC=CC=C1", "Aromatski ugljikovodik", "Industrijska sirovina za proizvodnju plastike, najlona, boja i lijekova.", "NE KONZUMIRA SE! Benzen je izrazito toksičan i kancerogen industrijski spoj."),
+    "benzin": ("Benzin (Motorni benzin / Smjesa ugljikovodika)", "C8H18", "CCCCCCCC", "Pogonsko gorivo (Smjesa alkana)", "Koristi se isključivo kao pogonsko gorivo za motore s unutarnjim izgaranjem.", "NE KONZUMIRA SE! Benzin je izrazito toksična, zapaljiva i opasna smjesa ugljikovodika."),
+    "metanol": ("Metanol (Metilni alkohol)", "CH4O", "CO", "Industrijski alkohol / Otapalo", "Koristi se u kemijskoj industriji, kao otapalo i gorivo.", "NE KONZUMIRA SE! Metanol je smrtonosan otrov koji uzrokuje sljepoću i otkazivanje organa.")
 }
  
 def detect_functional_groups(mol):
@@ -83,8 +85,8 @@ def find_molecule(query):
     try:
         compounds = pcp.get_compounds(query, 'name')
         if compounds:
-            comp = compounds[0]
-            return (query.capitalize(), comp.molecular_formula, comp.isomeric_smiles, "Spoj iz svjetske baze PubChem", "Kemijski spoj dohvaćen iz međunarodne baze podataka PubChem.", "Način primjene ovisi o specifičnoj namjeni spoja.")
+            comp = compounds
+            return (query.capitalize(), comp.molecular_formula, comp.isomeric_smiles, "Spoj iz svjetske baze PubChem", "Kemijski spoj dohvaćen iz međunarodne baze podataka PubChem.", "Način primjene i sigurnost ovise o specifičnoj namjeni spoja. Provjeri sigurnosne listove (MSDS) prije rukovanja.")
     except Exception:
         pass
     return None
@@ -100,7 +102,7 @@ def render_3d(mol, width=450, height=380):
     view.zoomTo()
     showmol(view, height=height, width=width)
  
-st.title("🧪 MolExplorer AI 4.0")
+st.title("🧪 MolExplorer AI 4.1")
 st.write("Interaktivni 3D laboratorij, medicinska primjena lijekova i AI analiza molekula.")
  
 st.sidebar.header("⚙️ Izbornik laboratorija")
@@ -108,7 +110,7 @@ mode = st.sidebar.radio("Odaberi alat:", ("💊 Lijekovi i primjena spojeva", "�
  
 st.sidebar.markdown("---")
 st.sidebar.subheader("📚 Brzi odabir lijekova i spojeva")
-st.sidebar.write("*Aspirin, Ibuprofen, Paracetamol, Penicilin, Kofein, Vitamin C, Glukoza, Dopamin, Etanol, Benzen*")
+st.sidebar.write("*Aspirin, Ibuprofen, Paracetamol, Penicilin, Kofein, Vitamin C, Glukoza, Dopamin, Etanol, Benzen, Benzin, Metanol*")
 st.sidebar.caption("⚠️ Napomena: Aplikacija je edukativni alat iz kemije i ne služi kao medicinski savjet.")
  
 if mode == "💊 Lijekovi i primjena spojeva":
@@ -122,7 +124,7 @@ if mode == "💊 Lijekovi i primjena spojeva":
             mol_weight, logp, rot_bonds, arom_prop = features
             h_donors = Descriptors.NumHDonors(mol)
             h_acceptors = Descriptors.NumHAcceptors(mol)
-            predicted_logs = solubility_model.predict(np.array(features).reshape(1, -1))[0]
+            predicted_logs = solubility_model.predict(np.array(features).reshape(1, -1)).item()
             func_groups = detect_functional_groups(mol)
  
             col1, col2 = st.columns(2)
@@ -130,7 +132,12 @@ if mode == "💊 Lijekovi i primjena spojeva":
                 st.subheader(f"📋 {display_name}")
                 st.caption(f"Kategorija: **{category}** | Formula: **{formula}** | Masa: **{mol_weight:.2f} g/mol**")
                 st.info(f"🎯 **Za što se koristi:**\n\n{purpose}")
-                st.success(f"💊 **Kako se konzumira i zašto:**\n\n{consumption}")
+                
+                if "NE KONZUMIRA" in consumption:
+                    st.error(f"☠️ **UPOZORENJE O SIGURNOSTI:**\n\n{consumption}")
+                else:
+                    st.success(f"💊 **Kako se konzumira i zašto:**\n\n{consumption}")
+                    
                 st.divider()
                 st.subheader("🔍 Funkcionalne skupine u molekuli")
                 if func_groups:
@@ -152,7 +159,7 @@ if mode == "💊 Lijekovi i primjena spojeva":
  
                 rules_broken = sum((mol_weight > 500, logp > 5, h_donors > 5, h_acceptors > 10))
                 if rules_broken <= 1:
-                    st.write("✅ **Lipinskijevo pravilo:** Zadovoljava uvjete za oralnu primjenu.")
+                    st.write("✅ **Lipinskijevo pravilo:** Ima fizikalna svojstva za prolaz kroz membrane (napomena: pravilo ne procjenjuje toksičnost!).")
                 else:
                     st.write("⚠️ **Lipinskijevo pravilo:** Teža apsorpcija kroz probavni sustav.")
         else:
@@ -175,12 +182,16 @@ elif mode == "⚖️ Usporedba dva spoja":
             name, formula, smiles, cat, purp, cons = res
             mol = Chem.MolFromSmiles(smiles)
             feats = get_molecular_features(mol)
-            pred_logs = solubility_model.predict(np.array(feats).reshape(1, -1))[0]
+            pred_logs = solubility_model.predict(np.array(feats).reshape(1, -1)).item()
+
             with col:
                 st.markdown(f"### {name}")
-                st.write(f"**Formula:** {formula} | **Masa:** {feats[0]:.2f} g/mol")
+                st.write(f"**Formula:** {formula} | **Masa:** {feats:.2f} g/mol")
                 st.info(f"**Primjena:** {purp}")
-                st.success(f"**Konzumacija:** {cons}")
+                if "NE KONZUMIRA" in cons:
+                    st.error(f"**Upozorenje:** {cons}")
+                else:
+                    st.success(f"**Konzumacija:** {cons}")
                 st.metric("AI Topljivost (LogS)", f"{pred_logs:.2f}")
                 render_3d(mol, width=420, height=340)
     else:
@@ -214,9 +225,8 @@ else:
     for col, title, smi in zip((col1, col2), (f"Prije: {name_before}", f"Poslije: {name_after}"), (smiles_before, smiles_after)):
         mol = Chem.MolFromSmiles(smi)
         feats = get_molecular_features(mol)
-        pred = solubility_model.predict(np.array(feats).reshape(1, -1))[0]
+        pred = solubility_model.predict(np.array(feats).reshape(1, -1)).item()
         with col:
             st.markdown(f"### {title}")
             st.metric("AI Topljivost (LogS)", f"{pred:.2f}")
             render_3d(mol, width=400, height=340)
- 
